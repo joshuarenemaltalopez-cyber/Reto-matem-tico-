@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reto Matemático</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:Arial,sans-serif;background:linear-gradient(135deg,#667eea,#764ba2)}
+.card{width:min(92vw,420px);background:#fff;border-radius:25px;padding:30px;text-align:center;box-shadow:0 15px 40px #0004}
+h1{margin:0 0 10px;font-size:32px}.sub{color:#666}
+button{border:0;border-radius:14px;padding:15px 28px;font-size:19px;font-weight:bold;color:#fff;background:#4f46e5;cursor:pointer;margin-top:15px}
+button:active{transform:scale(.97)}
+.stats{display:flex;justify-content:space-between;font-size:18px;margin:20px 0}
+.question{font-size:42px;font-weight:bold;margin:25px 0}
+input{width:100%;padding:15px;border:2px solid #ddd;border-radius:14px;font-size:25px;text-align:center}
+#msg{min-height:28px;margin:15px 0;font-weight:bold}.hide{display:none}
+</style>
+</head>
+<body>
+<div class="card">
+<section id="menu">
+<h1>🧠 Reto Matemático</h1>
+<p class="sub">Responde operaciones fáciles y consigue puntos.</p>
+<button id="play">🎮 JUGAR</button>
+</section>
+
+<section id="game" class="hide">
+<h1>🧮 Matemáticas</h1>
+<div class="stats"><span>⭐ <b id="score">0</b></span><span>❤️ <b id="lives">3</b></span></div>
+<div class="question" id="q">2 + 2 = ?</div>
+<input id="ans" type="number" inputmode="numeric" placeholder="Escribe la respuesta">
+<button id="check">RESPONDER</button>
+<div id="msg"></div>
+</section>
+
+<section id="end" class="hide">
+<h1>🎉 ¡Terminaste!</h1>
+<p>Tu puntuación:</p>
+<div class="question" id="final">0</div>
+<button id="again">🔄 JUGAR OTRA VEZ</button>
+</section>
+</div>
+
+<script>
+(function(){
+let score=0,lives=3,correct=0;
+
+const menu=document.getElementById('menu');
+const game=document.getElementById('game');
+const end=document.getElementById('end');
+const q=document.getElementById('q');
+const ans=document.getElementById('ans');
+const msg=document.getElementById('msg');
+const scoreEl=document.getElementById('score');
+const livesEl=document.getElementById('lives');
+const final=document.getElementById('final');
+
+document.getElementById('play').onclick=start;
+document.getElementById('again').onclick=start;
+document.getElementById('check').onclick=check;
+ans.addEventListener('keydown',e=>{if(e.key==='Enter')check()});
+
+function start(){
+ score=0;lives=3;
+ scoreEl.textContent=score;livesEl.textContent=lives;
+ menu.classList.add('hide');end.classList.add('hide');game.classList.remove('hide');
+ next();setTimeout(()=>ans.focus(),100);
+}
+function next(){
+ let a=Math.floor(Math.random()*10)+1,b=Math.floor(Math.random()*10)+1;
+ let n=Math.floor(Math.random()*3),op=['+','−','×'][n];
+ if(op==='−'&&b>a)[a,b]=[b,a];
+ correct=op==='+'?a+b:op==='−'?a-b:a*b;
+ q.textContent=a+' '+op+' '+b+' = ?';
+ ans.value='';msg.textContent='';
+}
+function check(){
+ if(ans.value.trim()==='')return;
+ if(Number(ans.value)===correct){
+   score+=10;msg.textContent='✅ ¡Correcto! +10 puntos';msg.style.color='green';
+ }else{
+   lives--;msg.textContent='❌ Era '+correct;msg.style.color='crimson';
+ }
+ scoreEl.textContent=score;livesEl.textContent=lives;
+ if(lives<=0){
+   setTimeout(()=>{game.classList.add('hide');end.classList.remove('hide');final.textContent=score},700);
+ }else setTimeout(next,700);
+}
+})();
+</script>
+</body>
+</html>
